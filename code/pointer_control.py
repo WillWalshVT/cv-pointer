@@ -9,7 +9,7 @@ pyautogui.FAILSAFE = False
 
 # Config
 #TODO need to move detection and math to phone side, or stream live video
-vid_src = r"videos/vertical.mp4"
+vid_src = r"videos/circles.mp4"
 marker_size = 160 # 120 code + 2*20 padding
 smoothing = 0.6 # value between 0 and 1 (needs tuning)
 
@@ -90,7 +90,7 @@ try:
                     smooth_y = (smoothing*target_y) + ((1-smoothing)*smooth_y)
 
                     pyautogui.moveTo(int(smooth_x), int(smooth_y))
-                    time.sleep(0.1)
+                    time.sleep(0.01)
 
         cv2.imshow("Monitor tracker", frame)
         if cv2.waitKey(10) & 0xFF == ord('q'):
