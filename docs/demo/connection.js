@@ -1,6 +1,8 @@
 // Trystero finds the other browser. Pointer samples go directly over WebRTC.
 const LIBRARY = "https://esm.run/trystero@0.25.4";
 export const INVITE_MS = 120_000;
+const DELAY_INTERVAL_MS = 1_000;
+const DELAY_TIMEOUT_MS = 1_500;
 
 function randomHex(length) {
   return Array.from(crypto.getRandomValues(new Uint8Array(length)),
@@ -40,7 +42,32 @@ export async function connect(invite, role, callbacks) {
   const pointer = room.makeAction("pointer");
   const cursorRate = room.makeAction("cursor-rate");
   const layout = room.makeAction("grid-layout");
+  const delayProbe = room.makeAction("delay", {kind: "request"});
   let sending = false;
+  let delayTimer;
+  let delayController;
+
+  if (role === "display") delayProbe.onRequest = () => true;
+
+  async function measureDelay(peerId, signal) {
+    const started = performance.now();
+    let delay = null;
+    try {
+      await delayProbe.request(true, {target: peerId, timeoutMs: DELAY_TIMEOUT_MS, signal});
+      delay = performance.now() - started;
+    } catch {
+      // Clear the reading after a failed probe and try again while paired.
+    }
+    if (signal.aborted) return;
+    callbacks.connectionDelay(delay);
+    delayTimer = setTimeout(() => measureDelay(peerId, signal), DELAY_INTERVAL_MS);
+  }
+
+  function stopMeasuringDelay() {
+    clearTimeout(delayTimer);
+    delayController?.abort();
+  }
+
   pointer.onMessage = (data, {peerId}) => {
     if (role === "display" && peerId === peer) callbacks.aim(data);
   };
@@ -53,10 +80,16 @@ export async function connect(invite, role, callbacks) {
   room.onPeerJoin = (peerId) => {
     peer = peerId;
     callbacks.connected();
+    if (role === "phone" && peer === peerId) {
+      stopMeasuringDelay();
+      delayController = new AbortController();
+      void measureDelay(peerId, delayController.signal);
+    }
   };
   room.onPeerLeave = (peerId) => {
     if (peer !== peerId) return;
     peer = claimed = undefined;
+    stopMeasuringDelay();
     callbacks.disconnected();
   };
   return {
@@ -75,6 +108,7 @@ export async function connect(invite, role, callbacks) {
     },
     close() {
       peer = undefined;
+      stopMeasuringDelay();
       room.leave();
     },
   };

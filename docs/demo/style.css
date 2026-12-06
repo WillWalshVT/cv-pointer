@@ -147,6 +147,6 @@ body {
 
 @media (max-width: 620px) {
   #camera-picker {
-    top: calc(max(8px, env(safe-area-inset-top)) + 68px);
+    top: calc(max(8px, env(safe-area-inset-top)) + 88px);
   }
 }

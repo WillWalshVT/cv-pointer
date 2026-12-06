@@ -16,6 +16,7 @@ const cameraPicker = get("camera-picker");
 const captureRate = get("capture-rate");
 const cursorRate = get("cursor-rate");
 const processingTime = get("processing-time");
+const connectionDelay = get("connection-delay");
 const dot = get("dot");
 const failure = get("failure");
 
@@ -48,6 +49,7 @@ function cleanup() {
   expiresAt = undefined;
   clearTimeout(pointerTimer);
   clearInterval(cursorRateTimer);
+  showConnectionDelay(null);
   showTrackingStatus("Waiting for camera…");
   stopCamera?.();
   stopCamera = undefined;
@@ -66,6 +68,10 @@ function showPointer(aim) {
   dot.hidden = false;
   cursorUpdates++;
   pointerTimer = setTimeout(() => { dot.hidden = true; }, 250);
+}
+
+function showConnectionDelay(delay) {
+  connectionDelay.textContent = `Connection delay: ${delay === null ? "—" : Math.round(delay) + " ms"}`;
 }
 
 function showTrackingStatus(message) {
@@ -227,6 +233,9 @@ async function join(invitation) {
     const connection = await connect(invitation, "phone", {
       cursorRate(rate) {
         if (run === generation) cursorRate.textContent = `Cursor update FPS: ${rate.toFixed(1)}`;
+      },
+      connectionDelay(delay) {
+        if (run === generation) showConnectionDelay(delay);
       },
       layout(size) {
         if (run !== generation || !Array.isArray(size) || size.length !== 2
