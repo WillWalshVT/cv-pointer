@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Class project final report">
+  <title>Project Final Report</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d3557'/%3E%3Cpath d='M10 7h12v18H10z' fill='white'/%3E%3Cpath d='M13 12h6M13 16h6M13 20h4' stroke='%231d3557' stroke-width='1.5'/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box; }
+    html { color-scheme: light; }
+    body { margin: 0; background: #fff; color: #252b33; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 1rem; line-height: 1.8; }
+    main { max-width: 48rem; margin: 0 auto; padding: 4.5rem 1.5rem 5rem; }
+    header { padding-bottom: 2rem; border-bottom: 2px solid #1d3557; }
+    h1 { margin: 0; color: #1d3557; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.25rem, 6vw, 3rem); line-height: 1.2; font-weight: 400; }
+    section { padding: 2.5rem 0; }
+    section + section { border-top: 1px solid #e3e7ec; }
+    h2 { margin: 0 0 1rem; color: #1d3557; font-size: 1.35rem; font-weight: 600; line-height: 1.4; }
+    p { margin: 0; }
+    p + p { margin-top: 1rem; }
+    img, video { max-width: 100%; height: auto; }
+    @media (max-width: 36rem) { main { padding-top: 2.5rem; } section { padding: 2rem 0; } }
+    @media print { main { max-width: none; padding: 0; } section { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <main>
+        <header><h1>Final Project Report</h1></header>
+    <!-- Replace the placeholder paragraphs below with your proposal text. -->
+    <section aria-labelledby="abstract">
+      <h2 id="problem-statement">Project Abstract</h2>
+      <p>For our project, we wanted to develop a system that enables touchless control of a computer's pointer by mapping detected OpenCV ArUco tags to map a monitor's location relative to a camera's center. The program detects 4 ArUco tags to calculate the camera's centerpoint relative to the monitor, and uses Homography to map the camera's center to move the computer's mouse cursor to the center's coordinates.</p>
+    </section>
+    <section aria-labelledby="Teaser Figure">
+      <h2 id="approach">Teaser Figure</h2>
+      <p>Below is a diagram of our project's setup, including the computer monitor with the ArUco tags and the paired camera device.</p>
+      <img src="diagram-crop.png"></img>
+    </section>
+    <section aria-labelledby="Introduction">
+      <h2 id="experiments">Introduction</h2>
+      <p>
+        
+      </p>
+    </section>
+    <section aria-labelledby="approach">
+      <h2 id="approach">Approach</h2>
+      <p>
+        The host computer is paired with a smartphone or other camera device via a scanned QR code, and communicating over a WebRTC mesh chatroom. The camera views and detects the ArUco tags on the target screen, and calculate it's relative position to the screen. Based on this relative positioning, our system overlays the center of the camera onto a flat perspective of the monitor, and moves the computer's mouse to that mapped position. The detection is achieved using OpenCV's ArUco tag generator and detector modules, and the mapped perspective uses the OpenCV Homography perspective functions. The mouse movement utilizes the pyautogui moveTo function, which updates the mouse cursor location given by the homography perspective.
+      </p>
+    </section>
+    <section aria-labelledby="experiments and results">
+      <h2 id="experiments">Experiments and Results</h2>
+      <p>
+        Below is a sample video of the output from our program, showing the 4 detected ArUco tags and the resulting drawn rectangle. The blue crosshair is the center of the camera view, mapped to the perspective calculated from the homography perspective of the tags relative to the camera, and the white crosshair is the computer's actual cursor being moved around by pyautogui to the mapped coordinates.
+      </p>
+      <video autoplay muted loop>
+        <source src = "demo video.mp4" type = "video/mp4">
+      </video>
+    </section>
+    <section aria-labelledby="qualitative results">
+      <h2 id="experiments">Qualitative Results</h2>
+      <p>
+        
+      </p>
+    </section>
+    <section aria-labelledby="conclusion">
+      <h2 id="experiments">Conclusion</h2>
+      <p>
+        
+      </p>
+    </section>
+    <section aria-labelledby="references">
+      <h2 id="experiments">References</h2>
+      <p>
+        
+      </p>
+    </section>
+    <section aria-labelledby="Github">
+      <h2 id="experiments">Github Repo and Source Code</h2>
+      <a href="https://github.com/WillWalshVT/cv-pointer">Github Repo</a>
+    </section>
+  </main>
+</body>
+</html>
