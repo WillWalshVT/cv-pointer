@@ -34,6 +34,76 @@ let screenSize;
 let generation = 0;
 const highResolution = new URLSearchParams(location.search).get("capture") === "4k";
 
+const jitterMode = new URLSearchParams(location.search).get("jitter") === "1";
+const jitterButton = jitterMode ? document.createElement("button") : null;
+const jitterResult = jitterMode ? document.createElement("div") : null;
+let jitterTrial;
+
+if (jitterButton) {
+  jitterButton.type = "button";
+  jitterButton.textContent = "Measure jitter";
+  jitterButton.style.pointerEvents = "auto";
+  jitterButton.onclick = startJitterTrial;
+  jitterResult.setAttribute("role", "status");
+  get("performance").append(jitterButton, jitterResult);
+}
+
+function endJitterTrial(message) {
+  if (!jitterTrial) return;
+  clearTimeout(jitterTrial.timer);
+  jitterTrial = undefined;
+  jitterButton.disabled = false;
+  jitterResult.textContent = message;
+}
+
+function startJitterTrial() {
+  if (!screenSize) {
+    jitterResult.textContent = "Waiting for display size.";
+    return;
+  }
+  const startsAt = performance.now() + 2_000;
+  // The pointer is positioned inside #target, inset by 4vmin on each side.
+  const inset = 0.04 * Math.min(...screenSize);
+  const [width, height] = screenSize.map(size => size - 2 * inset);
+  jitterTrial = {
+    startsAt,
+    endsAt: startsAt + 10_000,
+    width,
+    height,
+    points: [],
+    timer: setTimeout(finishJitterTrial, 12_000),
+  };
+  jitterButton.disabled = true;
+  jitterResult.textContent = "measuring 10s jitter";
+}
+
+function recordJitterSample(aim) {
+  const now = performance.now();
+  if (now < jitterTrial.startsAt || now >= jitterTrial.endsAt) return;
+  if (aim?.length === 2 && aim.every(value => Number.isFinite(value) && value >= 0 && value <= 1)) {
+    jitterTrial.points.push(aim);
+  }
+}
+
+function finishJitterTrial() {
+  const {points, width, height} = jitterTrial;
+  const count = points.length;
+  if (count < 20) {
+    endJitterTrial("Too few samples. Try again.");
+    return;
+  }
+  const medianCoordinate = axis => {
+    const values = points.map(point => point[axis]).sort((a, b) => a - b);
+    return (values[Math.floor((count - 1) / 2)] + values[Math.floor(count / 2)]) / 2;
+  };
+  const x = medianCoordinate(0);
+  const y = medianCoordinate(1);
+  const distances = points.map(aim => Math.hypot((aim[0] - x) * width, (aim[1] - y) * height))
+    .sort((a, b) => a - b);
+  const p95 = distances[Math.ceil(0.95 * count) - 1];
+  endJitterTrial(`Jitter: ${p95.toFixed(2)}px P95`);
+}
+
 function showError(message, retry) {
   get("message").textContent = message;
   get("retry").onclick = () => {
@@ -44,6 +114,7 @@ function showError(message, retry) {
 }
 
 function cleanup() {
+  endJitterTrial("Jitter test cancelled.");
   generation++;
   clearTimeout(invitationTimer);
   clearTimeout(reconnectTimer);
@@ -181,6 +252,7 @@ async function display() {
 }
 
 function openPhoneCamera(deviceId = "") {
+  endJitterTrial("Jitter test cancelled. Camera changed.");
   const run = generation;
   stopCamera?.();
   phone.hidden = false;
@@ -207,6 +279,7 @@ function openPhoneCamera(deviceId = "") {
       if (edgeCount.textContent !== label) edgeCount.textContent = label;
       overlay.draw(frame, preview);
       room?.send(aim);
+      if (jitterTrial) recordJitterSample(aim);
     },
     onMetrics(fps, width, height, time) {
       const resolution = width && height ? ` (${width} × ${height})` : "";
@@ -217,6 +290,7 @@ function openPhoneCamera(deviceId = "") {
     onError(error) {
       if (run !== generation) return;
       console.error(error);
+      endJitterTrial("Jitter test cancelled. Camera error.");
       room?.send(null);
       showTrackingStatus("Waiting for camera…");
       phone.hidden = true;
@@ -246,6 +320,9 @@ async function join(invitation) {
       layout(size) {
         if (run !== generation || !Array.isArray(size) || size.length !== 2
             || !size.every(value => Number.isFinite(value) && value >= 30)) return;
+        if (jitterTrial && (size[0] !== screenSize[0] || size[1] !== screenSize[1])) {
+          endJitterTrial("Jitter test cancelled. Display resized.");
+        }
         screenSize = size;
       },
       connected() {
