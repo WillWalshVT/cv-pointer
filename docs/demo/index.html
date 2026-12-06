@@ -35,7 +35,17 @@
       <div id="processing-time">Processing time: —</div>
       <div id="connection-delay">Connection delay: —</div>
     </div>
-    <select id="camera-picker" aria-label="Camera" hidden></select>
+    <div id="phone-controls">
+      <select id="camera-picker" aria-label="Camera" hidden></select>
+      <label for="cursor-size-picker">
+        Cursor size
+        <select id="cursor-size-picker">
+          <option value="small">Small</option>
+          <option value="medium">Medium</option>
+          <option value="large">Large</option>
+        </select>
+      </label>
+    </div>
   </div>
 
   <div id="failure" role="alert" hidden>

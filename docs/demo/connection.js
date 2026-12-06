@@ -40,6 +40,7 @@ export async function connect(invite, role, callbacks) {
     },
   });
   const pointer = room.makeAction("pointer");
+  const cursorSize = room.makeAction("cursor-size");
   const cursorRate = room.makeAction("cursor-rate");
   const layout = room.makeAction("grid-layout");
   const delayProbe = room.makeAction("delay", {kind: "request"});
@@ -71,6 +72,11 @@ export async function connect(invite, role, callbacks) {
   pointer.onMessage = (data, {peerId}) => {
     if (role === "display" && peerId === peer) callbacks.aim(data);
   };
+  cursorSize.onMessage = (size, {peerId}) => {
+    if (role === "display" && peerId === peer && ["small", "medium", "large"].includes(size)) {
+      callbacks.cursorSize(size);
+    }
+  };
   cursorRate.onMessage = (rate, {peerId}) => {
     if (role === "phone" && peerId === peer && Number.isFinite(rate)) callbacks.cursorRate(rate);
   };
@@ -98,6 +104,9 @@ export async function connect(invite, role, callbacks) {
         cursorRate.send(rate, {target: peer}).catch(() => {});
         layout.send(size, {target: peer}).catch(() => {});
       }
+    },
+    setCursorSize(size) {
+      if (peer && role === "phone") cursorSize.send(size, {target: peer}).catch(() => {});
     },
     send(aim) {
       if (!peer || role !== "phone" || sending) return;

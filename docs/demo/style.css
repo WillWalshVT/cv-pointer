@@ -75,13 +75,17 @@ body {
 
 #dot {
   position: absolute;
-  width: 11px;
-  height: 11px;
+  --cursor-diameter: 11px;
+  width: var(--cursor-diameter);
+  height: var(--cursor-diameter);
   border-radius: 50%;
   background: #111;
   box-shadow: 0 0 0 1px #fff;
   transform: translate(-50%, -50%);
 }
+
+#dot[data-size="medium"] { --cursor-diameter: 50px; }
+#dot[data-size="large"] { --cursor-diameter: 100px; }
 
 #camera {
   display: block;
@@ -113,12 +117,26 @@ body {
   pointer-events: none;
 }
 
-#camera-picker {
+#phone-controls {
   position: absolute;
   top: max(8px, env(safe-area-inset-top));
   right: max(8px, env(safe-area-inset-right));
-  max-width: calc(100% - 16px);
+  max-width: calc(50% - max(8px, env(safe-area-inset-right)));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+#phone-controls select {
+  max-width: 100%;
   font: inherit;
+}
+
+#phone-controls label {
+  padding: 4px 6px;
+  color: #fff;
+  background: #000;
 }
 
 #edge-count {
@@ -146,7 +164,8 @@ body {
 }
 
 @media (max-width: 620px) {
-  #camera-picker {
+  #phone-controls {
     top: calc(max(8px, env(safe-area-inset-top)) + 88px);
+    max-width: calc(100% - max(8px, env(safe-area-inset-left)) - max(8px, env(safe-area-inset-right)));
   }
 }

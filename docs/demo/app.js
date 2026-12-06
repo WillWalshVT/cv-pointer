@@ -13,6 +13,7 @@ const video = get("camera");
 const overlay = createGridOverlay(get("grid-overlay"));
 const edgeCount = get("edge-count");
 const cameraPicker = get("camera-picker");
+const cursorSizePicker = get("cursor-size-picker");
 const captureRate = get("capture-rate");
 const cursorRate = get("cursor-rate");
 const processingTime = get("processing-time");
@@ -139,6 +140,7 @@ async function display() {
         clearTimeout(reconnectTimer);
         expiresAt = undefined;
         pairing.hidden = true;
+        dot.dataset.size = "small";
         screen.hidden = false;
         cursorUpdates = 0;
         let lastReport = performance.now();
@@ -156,6 +158,9 @@ async function display() {
         clearInterval(cursorRateTimer);
         // Let a phone reload and rejoin before opening a new invitation.
         reconnectTimer = setTimeout(display, RECONNECT_MS);
+      },
+      cursorSize(size) {
+        if (run === generation) dot.dataset.size = size;
       },
       aim(packet) {
         if (run === generation) showPointer(packet?.aim);
@@ -221,6 +226,7 @@ function openPhoneCamera(deviceId = "") {
 }
 
 cameraPicker.onchange = () => openPhoneCamera(cameraPicker.value);
+cursorSizePicker.onchange = () => room?.setCursorSize(cursorSizePicker.value);
 
 async function join(invitation) {
   cleanup();
@@ -246,6 +252,7 @@ async function join(invitation) {
         if (run !== generation) return;
         paired = true;
         clearTimeout(invitationTimer);
+        room?.setCursorSize(cursorSizePicker.value);
         openPhoneCamera();
       },
       disconnected() {
@@ -256,10 +263,14 @@ async function join(invitation) {
     });
     if (run !== generation) return connection.close();
     room = connection;
-    if (!paired) invitationTimer = setTimeout(() => {
-      cleanup();
-      showError("Could not pair. Scan the current QR code.", retry);
-    }, 30_000);
+    if (paired) {
+      room.setCursorSize(cursorSizePicker.value);
+    } else {
+      invitationTimer = setTimeout(() => {
+        cleanup();
+        showError("Could not pair. Scan the current QR code.", retry);
+      }, 30_000);
+    }
   } catch (error) {
     console.error(error);
     if (run === generation) showError(error.message || "Could not connect.", retry);
